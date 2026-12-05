@@ -15,7 +15,7 @@ jobs:
 
     - name: Extract Project ZIP
       run: |
-        ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+        ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1)
         if [ -z "$ZIP_FILE" ]; then
           echo "Error: File ZIP tidak ditemukan!"
           exit 1
@@ -39,19 +39,14 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
-        cache: gradle
 
-    - name: Grant Execute Permission for Gradlew
-      run: |
-        if [ -f "gradlew" ]; then
-          chmod +x gradlew
-        else
-          echo "Error: gradlew tidak ditemukan!"
-          exit 1
-        fi
+    - name: Setup Gradle 8.4
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-version: '8.4'
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: gradle assembleDebug
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
