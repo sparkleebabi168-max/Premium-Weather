@@ -15,8 +15,23 @@ jobs:
 
     - name: Extract Project ZIP
       run: |
-        unzip -o *.zip -d temp_project
-        cp -r temp_project/* .
+        ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+        if [ -z "$ZIP_FILE" ]; then
+          echo "Error: File ZIP tidak ditemukan!"
+          exit 1
+        fi
+        echo "Mengekstrak file: $ZIP_FILE..."
+        unzip -o "$ZIP_FILE" -d temp_project
+        
+        INSIDE_ITEMS=$(ls temp_project)
+        ITEM_COUNT=$(echo "$INSIDE_ITEMS" | wc -l)
+        FIRST_ITEM=$(echo "$INSIDE_ITEMS" | head -n 1)
+        
+        if [ "$ITEM_COUNT" -eq 1 ] && [ -d "temp_project/$FIRST_ITEM" ]; then
+          cp -r temp_project/"$FIRST_ITEM"/* .
+        else
+          cp -r temp_project/* .
+        fi
         rm -rf temp_project
 
     - name: Set up JDK 17
@@ -27,7 +42,13 @@ jobs:
         cache: gradle
 
     - name: Grant Execute Permission for Gradlew
-      run: chmod +x gradlew
+      run: |
+        if [ -f "gradlew" ]; then
+          chmod +x gradlew
+        else
+          echo "Error: gradlew tidak ditemukan!"
+          exit 1
+        fi
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug
