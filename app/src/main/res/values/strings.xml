@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Premium Weather</string>
+    <string name="title_settings">Pengaturan</string>
+    <string name="title_search_city">Cari Lokasi</string>
+</resources>
